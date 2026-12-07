@@ -257,6 +257,13 @@ B 站对 `relation/modify` 也有频率限制，间隔太短会返回错误码�
 ## 更新日志
 
 <details>
+<summary><b>v0.11.1</b> — 移除 <code>@source</code></summary>
+
+- Tampermonkey 官方文档把 `@homepage`、`@homepageURL`、`@website`、`@source` 列为同一组别名，使用`@source`指向上游仓库原意是注明上游的贡献，但实际发现Tampermonkey可能从上游仓库进行更新，故删去
+
+</details>
+
+<details>
 <summary><b>v0.11.0</b> — 添加一键选中已注销/已封禁按钮</summary>
 </details>
 
