@@ -1,13 +1,12 @@
 // ==UserScript==
 // @name         B站黑名单增强管理
 // @namespace    workbuddy.bili.blacklist
-// @version      0.11.0
+// @version      0.11.1
 // @description  在 B 站黑名单页面注入按钮，点击打开浮窗：全量加载、搜索、排序、只看疑似注销、多选、一键选中已注销/已封禁、手动批量取消拉黑
 // @author       lei39, Zhao-Yu-Hui
 // @license      MIT
 // @homepage     https://github.com/Zhao-Yu-Hui/bilibili-blacklist-manager
 // @supportURL   https://github.com/Zhao-Yu-Hui/bilibili-blacklist-manager/issues
-// @source       https://github.com/lei39/bilibili-blacklist-manager
 // @icon         https://www.bilibili.com/favicon.ico
 // @match        https://account.bilibili.com/*
 // @downloadURL  https://raw.githubusercontent.com/Zhao-Yu-Hui/bilibili-blacklist-manager/main/bili-blacklist-manager.user.js
@@ -21,7 +20,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.11.0';
+  const VERSION = '0.11.1';
 
   const NOFACE = /noface/i;
   const CANCELLED_NAME = '账号已注销';
