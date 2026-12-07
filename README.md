@@ -1,11 +1,20 @@
+> Fork 自 [lei39/bilibili-blacklist-manager](https://github.com/lei39/bilibili-blacklist-manager)，新增「一键选中已注销/已封禁」等功能。
+>
+> 感谢原作者 [lei39](https://github.com/lei39) 的基础工作。
+>
+> 相对上游的改动:
+> - 新增「选中已注销/已封禁 (N)」按钮
+> - 支持按当前搜索/筛选范围一键多选
+> - 全部选中后再次点击可反选
+
 # B站黑名单增强管理
 
 > 把 B 站那个「250 页翻到吐」的黑名单页面，变成一个能搜索、能排序、能批量操作的管理面板。
 
-![version](https://img.shields.io/badge/version-0.9.5-00aeec)
+![version](https://img.shields.io/badge/version-0.11.0-00aeec)
 ![platform](https://img.shields.io/badge/platform-Tampermonkey%20%7C%20ScriptCat-fb7299)
 ![license](https://img.shields.io/badge/license-MIT-green)
-![size](https://img.shields.io/badge/size-~38KB-lightgrey)
+![size](https://img.shields.io/badge/size-~53KB-lightgrey)
 
 ![管理面板](docs/screenshot-panel.png)
 
@@ -66,6 +75,7 @@ B 站黑名单管理页的原生体验，实测数据如下：
 ### 操作
 
 - **单条移除** — 列表每行、卡片悬停层、名片里都有入口
+- **一键选中已注销/已封禁** — 在「核验状态」之后，一键勾选当前搜索/筛选范围内所有已确认的已注销、已封禁账号
 - **批量取消拉黑** — 多选后一次执行，带进度回显与失败名单
 - **悬停名片** — 仿 B 站原生名片，含空间头图、等级、会员状态、关注/粉丝/获赞、认证、签名
 
@@ -75,21 +85,6 @@ B 站黑名单管理页的原生体验，实测数据如下：
 
 ## 安装
 
-### 一键安装（推荐）
-
-<a href="https://cdn.jsdelivr.net/gh/lei39/bilibili-blacklist-manager@main/bili-blacklist-manager.user.js">
-  <img src="https://img.shields.io/badge/%E8%84%9A%E6%9C%AC%E7%8C%AB-%E7%82%B9%E5%87%BB%E5%AE%89%E8%A3%85-fb7299?style=flat-square" alt="点击安装到脚本猫">
-</a>
-<a href="https://cdn.jsdelivr.net/gh/lei39/bilibili-blacklist-manager@main/bili-blacklist-manager.user.js">
-  <img src="https://img.shields.io/badge/Tampermonkey-%E7%82%B9%E5%87%BB%E5%AE%89%E8%A3%85-00aeec?style=flat-square" alt="点击安装到 Tampermonkey">
-</a>
-
-点一下按钮，脚本管理器会自动弹出安装页，确认即可。
-
-> **原理**：脚本猫 / Tampermonkey 都会拦截所有以 `.user.js` 结尾的链接，把导航重定向到自己的安装界面。所以不需要任何特殊参数，一个普通链接就够了。实测点击后浏览器直接跳到 `chrome-extension://…/src/install.html#url=…`。
-
-脚本托管在 GitHub，`@downloadURL` 与 `@updateURL` 已写进脚本头部——**装上之后会自动检查更新**，以后有新版本不用手动重新导入。
-
 ### 前置要求
 
 - 浏览器：Chrome / Edge / 其他 Chromium 内核
@@ -98,8 +93,8 @@ B 站黑名单管理页的原生体验，实测数据如下：
 
 ### 手动安装
 
-1. 下载 [`bili-blacklist-manager.user.js`](https://raw.githubusercontent.com/lei39/bilibili-blacklist-manager/main/bili-blacklist-manager.user.js)（原始文件在 GitHub，也可从 [jsDelivr](https://cdn.jsdelivr.net/gh/lei39/bilibili-blacklist-manager@main/bili-blacklist-manager.user.js) 取）
-2. 打开脚本猫管理面板 → **导入脚本** → 选择该文件
+1. 下载 [`bili-blacklist-manager.user.js`](https://raw.githubusercontent.com/Zhao-Yu-Hui/bilibili-blacklist-manager/main/bili-blacklist-manager.user.js)
+2. 打开脚本猫/Tampermonkey管理面板 → **导入脚本** → 选择该文件
 3. 确认安装，确保脚本处于**启用**状态
 4. 打开 [B 站黑名单页面](https://account.bilibili.com/account/blacklist)，右下角会出现悬浮按钮
 
@@ -262,6 +257,12 @@ B 站对 `relation/modify` 也有频率限制，间隔太短会返回错误码�
 ## 更新日志
 
 <details>
+<summary><b>v0.11.0</b> — 添加一键选中已注销/已封禁按钮</summary>
+</details>
+
+> 以下 fork 自 [lei39](https://github.com/lei39/bilibili-blacklist-manager)
+
+<details>
 <summary><b>v0.10.10</b> — 移除 <code>@early-start</code></summary>
 
 - `@early-start` 是脚本猫独有元数据，安装页会显示「其他声明 · 仅限脚本猫」，容易被误读成不支持其他管理器
@@ -349,4 +350,5 @@ B 站对 `relation/modify` 也有频率限制，间隔太短会返回错误码�
 
 ## License
 
-MIT © 2026 lei39
+MIT © 2026 Zhao-Yu-Hui
+Original work © 2026 lei39
