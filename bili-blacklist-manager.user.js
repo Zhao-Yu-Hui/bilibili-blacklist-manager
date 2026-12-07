@@ -1,23 +1,27 @@
 // ==UserScript==
 // @name         B站黑名单增强管理
 // @namespace    workbuddy.bili.blacklist
-// @version      0.10.10
-// @description  在 B 站黑名单页面注入按钮，点击打开浮窗：全量加载、搜索、排序、只看疑似注销、多选、手动批量取消拉黑
-// @author       lei39
+// @version      0.11.0
+// @description  在 B 站黑名单页面注入按钮，点击打开浮窗：全量加载、搜索、排序、只看疑似注销、多选、一键选中已注销/已封禁、手动批量取消拉黑
+// @author       lei39, Zhao-Yu-Hui
 // @license      MIT
-// @homepage     https://github.com/lei39/bilibili-blacklist-manager
+// @homepage     https://github.com/Zhao-Yu-Hui/bilibili-blacklist-manager
+// @supportURL   https://github.com/Zhao-Yu-Hui/bilibili-blacklist-manager/issues
+// @source       https://github.com/lei39/bilibili-blacklist-manager
+// @icon         https://www.bilibili.com/favicon.ico
 // @match        https://account.bilibili.com/*
-// @downloadURL  https://raw.githubusercontent.com/lei39/bilibili-blacklist-manager/main/bili-blacklist-manager.user.js
-// @updateURL    https://raw.githubusercontent.com/lei39/bilibili-blacklist-manager/main/bili-blacklist-manager.user.js
+// @downloadURL  https://raw.githubusercontent.com/Zhao-Yu-Hui/bilibili-blacklist-manager/main/bili-blacklist-manager.user.js
+// @updateURL    https://raw.githubusercontent.com/Zhao-Yu-Hui/bilibili-blacklist-manager/main/bili-blacklist-manager.user.js
 // @grant        GM_setValue
 // @grant        GM_getValue
 // @run-at       document-start
+// @noframes
 // ==/UserScript==
 
 (() => {
   'use strict';
 
-  const VERSION = '0.10.10';
+  const VERSION = '0.11.0';
 
   const NOFACE = /noface/i;
   const CANCELLED_NAME = '账号已注销';
@@ -209,6 +213,13 @@
     if (isNoFace(u)) return { tag: '疑似注销', cls: 'warn' };
     return { tag: '', cls: '' };
   }
+
+  // 只认「已核验」的结论：已注销（bad）或已封禁（ban），
+  // 「疑似注销」「LV0 空号」这类没确认的不算，避免误删活号。
+  const isDead = (u) => {
+    const c = classify(u);
+    return c.cls === 'bad' || c.cls === 'ban';
+  };
 
   // ---------- 数据 ----------
   async function fetchAll(onProgress) {
@@ -538,6 +549,13 @@
           : (pending ? `核验状态 (${pending})` : '状态已核验');
     }
 
+    // 一键选中按钮：实时显示当前范围内可选的已注销/已封禁数量
+    const deadBtn = panel.querySelector('[data-act="pickDead"]');
+    if (deadBtn) {
+      const deadCount = state.view.filter(isDead).length;
+      deadBtn.textContent = `选中已注销/已封禁 (${deadCount})`;
+    }
+
     // 排序按钮显示当前排序方向（表格模式没有表头可点，靠这里给反馈）
     const sortLabels = { 'sort:time': ['时间', 'mtime'], 'sort:uid': ['UID', 'uid'], 'sort:name': ['昵称', 'uname'] };
     Object.keys(sortLabels).forEach((act) => {
@@ -842,6 +860,7 @@
       </div>
       <div class="blm-bar">
         <button class="blm-btn" data-act="pickNone">取消选择</button>
+        <button class="blm-btn" data-act="pickDead">选中已注销/已封禁</button>
         <button class="blm-btn danger" data-act="exec">批量取消拉黑</button>
         <span class="blm-sel"></span>
       </div>
@@ -857,6 +876,15 @@
       '<div class="row"><span class="k">限流</span><span>B 站<b>官方接口</b>限速，超额返回 <code>-352</code></span></div>',
       '<div class="row"><span class="k">重试</span><span>最多 <b>3</b> 次，每次等待 <b>60</b> / <b>90</b> / <b>120</b> 秒</span></div>',
       '<div class="row"><span class="k">范围</span><span>仅「疑似注销」，已查过的不重复请求</span></div>',
+    ].join(''));
+
+    attachTip(panel.querySelector('[data-act="pickDead"]'), [
+      '<div class="hd">一键选中已注销 / 已封禁</div>',
+      '<div>只选<b>已核验</b>的账号，范围是当前搜索 / 「只看疑似注销」过滤后的全部页面。</div>',
+      '<div class="row"><span class="k">已注销</span><span>昵称「账号已注销」，或等级清零且仍有历史数据</span></div>',
+      '<div class="row"><span class="k">已封禁</span><span><code>spacesta = -2</code></span></div>',
+      '<div class="row"><span class="k">提示</span><span>一个都没选到时，先点「核验状态」</span></div>',
+      '<div class="row"><span class="k">反选</span><span>全部已选中时，再点一次会取消这些账号</span></div>',
     ].join(''));
 
     const open = () => {
@@ -1023,6 +1051,27 @@
         render(); return;
       }
       if (act === 'pickNone') { state.selected.clear(); render(); return; }
+      if (act === 'pickDead') {
+        // 只在一键范围内选：当前搜索 / 只看疑似注销过滤后的全部页面
+        const targets = state.view.filter(isDead);
+        if (!targets.length) {
+          const unverified = state.view.filter((u) => isSuspicious(u) && !isVerified(u.mid)).length;
+          toast(unverified
+            ? `当前范围没有已核验的已注销/已封禁账号，先点「核验状态」查这 ${unverified} 个疑似账号`
+            : '当前范围没有已注销/已封禁账号');
+          return;
+        }
+        const allPicked = targets.every((u) => state.selected.has(u.mid));
+        targets.forEach((u) => {
+          if (allPicked) state.selected.delete(u.mid);
+          else state.selected.add(u.mid);
+        });
+        render();
+        toast(allPicked
+          ? `已取消选中 ${targets.length} 个账号`
+          : `已选中 ${targets.length} 个已注销/已封禁账号`);
+        return;
+      }
       if (act === 'exec') return execUnblock();
     });
 
